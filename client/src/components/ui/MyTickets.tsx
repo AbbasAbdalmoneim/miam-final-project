@@ -363,7 +363,7 @@ const MyTickets: React.FC = () => {
       price: 100,
       quantity: 2,
       status: "reserved",
-      qrCode: `http://localhost:3000/ticket/68b5f8cf462c2920bf464725`,
+      qrCode: `${window.location.origin}/ticket/68b5f8cf462c2920bf464725`,
       paymentDetails: {
         paymentMethod: "card",
         cardName: "G3far Kamal",
@@ -385,7 +385,7 @@ const MyTickets: React.FC = () => {
       price: 100,
       quantity: 3,
       status: "paid",
-      qrCode: `http://localhost:3000/ticket/68b5f8d5462c2920bf464728`,
+      qrCode: `${window.location.origin}/ticket/68b5f8d5462c2920bf464728`,
       paymentDetails: {
         paymentMethod: "card",
         cardName: "G3far Kamal",
@@ -406,7 +406,7 @@ const MyTickets: React.FC = () => {
   }, []);
 
   const generateQRCode = (ticketId: string) => {
-    const ticketUrl = `http://localhost:3000/ticket/${ticketId}`;
+    const ticketUrl = `${window.location.origin}/ticket/${ticketId}`;
     return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
       ticketUrl
     )}`;

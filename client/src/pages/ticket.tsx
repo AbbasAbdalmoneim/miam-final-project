@@ -41,7 +41,7 @@ const TicketPage = () => {
     price: 100,
     quantity: 2,
     status: "reserved",
-    qrCode: `http://localhost:3000/ticket/68b5f8cf462c2920bf464725`,
+    qrCode: `${window.location.origin}/ticket/68b5f8cf462c2920bf464725`,
     paymentDetails: {
       paymentMethod: "card",
       cardName: "G3far Kamal",

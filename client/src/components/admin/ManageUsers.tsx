@@ -38,7 +38,7 @@ const ManageUsers: React.FC = () => {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
 
-  const BASE_URL = "{{BASE_URL}}";
+  const BASE_URL = import.meta.env.VITE_BASE_URL as string;
 
   useEffect(() => {
   const fetchUsers = async () => {
@@ -46,9 +46,7 @@ const ManageUsers: React.FC = () => {
       setLoading(true);
       setError(null);
 
-      const url = BASE_URL.includes("{{") 
-        ? "http://localhost:5000/api/users"
-        : `${BASE_URL}/api/users`;
+      const url = `${BASE_URL}/users`;
 
       // Read and parse token
       const storedToken = localStorage.getItem("accessToken");
@@ -109,9 +107,7 @@ const ManageUsers: React.FC = () => {
       
       const newStatus = user.status === "active" ? "blocked" : "active";
 
-      const url = BASE_URL.includes("{{") 
-        ? `https://api.example.com/users/${userId}/status` 
-        : `${BASE_URL}/users/${userId}/status`;
+      const url = `${BASE_URL}/users/${userId}/status`;
       
       const response = await fetch(url, {
         method: "PATCH",
