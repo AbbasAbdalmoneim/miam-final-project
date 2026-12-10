@@ -1,3 +1,4 @@
+import verifyIsAdmin from "../middlewares/verifyIsAdmin.js";
 import { Router } from "express";
 
 import {
@@ -13,8 +14,8 @@ const router = Router();
 
 router.get("/:eventId", getEvent);
 router.get("/", getEvents);
-router.post("/", createEvent);
-router.put("/", updateEvent);
-router.delete("/", deleteEvent);
+router.post("/", verifyIsAdmin, createEvent);
+router.put("/:id", verifyIsAdmin, updateEvent);
+router.delete("/:id", verifyIsAdmin, deleteEvent);
 
 export default router;

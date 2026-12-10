@@ -1,11 +1,20 @@
 import jwt from "jsonwebtoken";
 import formatResponse from "../utils/formatResponse.js";
 
+const getToken = (req) => {
+  const header = req.headers.authorization || "";
+  if (header.startsWith("Bearer ")) return header.slice(7);
+  const cookie = req.headers.cookie || "";
+  const match = cookie.match(/authToken=([^;]+)/);
+  return match ? match[1] : null;
+};
+
+
 
 const verifyIsAdmin = async (req, res, next) => {
   try {
     // get the token from req headers or cookies
-    const token = req.headers.cookie.split("=")[1];
+    const token = getToken(req);
 
     if (!token) {
       throw new Error("token is missing!!");
@@ -14,7 +23,6 @@ const verifyIsAdmin = async (req, res, next) => {
 
     const payload = jwt.verify(token, process.env.JWT_SECRETE);
 
-    console.log(payload);
     if (!payload) {
       throw new Error("not payload returns");
     }
@@ -28,7 +36,7 @@ const verifyIsAdmin = async (req, res, next) => {
     next();
   } catch (error) {
     res
-      .status(500)
+      .status(401)
       .json(formatResponse("Auth middleware error", false, error.message));
   }
 };

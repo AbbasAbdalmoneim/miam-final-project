@@ -1,10 +1,19 @@
 import jwt from "jsonwebtoken";
 import formatResponse from "../utils/formatResponse.js";
 
+const getToken = (req) => {
+  const header = req.headers.authorization || "";
+  if (header.startsWith("Bearer ")) return header.slice(7);
+  const cookie = req.headers.cookie || "";
+  const match = cookie.match(/authToken=([^;]+)/);
+  return match ? match[1] : null;
+};
+
+
 
 const verifyAccessToken = async (req, res, next) => {
   try {
-    const token = req.headers.cookie.split("=")[1];
+    const token = getToken(req);
 
     if (!token) {
       throw new Error("token is missing!!");
@@ -17,7 +26,7 @@ const verifyAccessToken = async (req, res, next) => {
     next();
   } catch (error) {
     res
-      .status(500)
+      .status(401)
       .json(formatResponse("Auth middleware error", false, error.message));
   }
 };

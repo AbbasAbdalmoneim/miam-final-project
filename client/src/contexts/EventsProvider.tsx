@@ -11,6 +11,15 @@ import {
 
 const BASE_URL = import.meta.env.VITE_BASE_URL as string;
 
+// Read the saved login token (stored as a JSON string)
+const getToken = (): string => {
+  try {
+    return JSON.parse(localStorage.getItem("accessToken") || '""');
+  } catch {
+    return "";
+  }
+};
+
 const EventsContext = createContext<{
   events: EventType[];
   getEventById: (id: string) => Promise<EventType | void>;
@@ -163,7 +172,7 @@ const EventsProvider = ({ children }: { children: ReactNode }) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer token`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify(newEvent),
       });
@@ -192,7 +201,7 @@ const EventsProvider = ({ children }: { children: ReactNode }) => {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer token`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify({ status: newStatus }),
       });
@@ -219,6 +228,7 @@ const EventsProvider = ({ children }: { children: ReactNode }) => {
 
       const response = await fetch(`${BASE_URL}/events/${eventId}`, {
         method: "DELETE",
+        headers: { Authorization: `Bearer ${getToken()}` },
       });
 
       if (!response.ok) {

@@ -227,6 +227,32 @@ const LoginPage: React.FC = () => {
               Create one now
             </Link>
           </div>
+
+          {/* Demo accounts: one click fills the form */}
+          <div className="w-full rounded-xl border border-violet-200 bg-violet-50/70 p-4 text-sm">
+            <p className="font-semibold text-violet-700 mb-2">Try the demo</p>
+            <div className="grid gap-2">
+              {[
+                { label: "Admin", email: "admin@eventx.com", password: "Admin@2026" },
+                { label: "User", email: "user@eventx.com", password: "User@2026" },
+              ].map((demo) => (
+                <button
+                  key={demo.label}
+                  type="button"
+                  onClick={() => {
+                    setFormData({ email: demo.email, password: demo.password });
+                    setErrors({});
+                  }}
+                  className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-left border border-violet-100 hover:border-violet-300 transition-colors"
+                >
+                  <span className="font-medium text-gray-800">{demo.label}</span>
+                  <span className="text-gray-500 font-mono text-xs">
+                    {demo.email} / {demo.password}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
         </CardFooter>
       </Card>
 

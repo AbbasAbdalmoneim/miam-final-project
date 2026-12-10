@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon ./src/server",
-    "start": "node ./src/server"
+    "start": "node ./src/server",
+    "seed": "node ./scripts/seed.js"
   },
   "keywords": [],
   "author": "AbbasAbdalmoneim",

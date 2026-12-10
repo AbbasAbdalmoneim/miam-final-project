@@ -3,6 +3,17 @@
 A full-stack web application for managing events, booking seats, and handling ticket payments.
 Built with React + TypeScript + TailwindCSS on the frontend and Express + MongoDB (Mongoose) on the backend.
 
+🌐 Live Demo
+
+https://eventx-delta.vercel.app
+
+| Role  | Email            | Password   |
+|-------|------------------|------------|
+| Admin | admin@eventx.com | Admin@2026 |
+| User  | user@eventx.com  | User@2026  |
+
+On the login page, click a demo account to fill the form.
+
 🚀 Features
 
 🔑 User authentication (login/register, JWT-based).
@@ -99,4 +110,16 @@ GET /api/tickets/:id → Get ticket details
 admin007@gmail.com
 
 abbas2004
+
+🌱 Demo data
+
+To create the demo accounts and sample events in your own database:
+
+```
+cd server
+npm install
+npm run seed
+```
+
+(Needs `DATABASE_URL` in `server/.env`, see `server/.env.example`.)
 

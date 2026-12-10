@@ -5,50 +5,32 @@ import formatResponse from "../utils/formatResponse.js";
 
 export const login = async (req, res) => {
   try {
-    const payload = req.body;
+    const { email, password } = req.body || {};
 
-    console.log(payload);
-
-    if (!payload) {
-      throw new Error("payload data is missing!!");
+    if (!email || !password) {
+      throw new Error("email and password are required");
     }
 
-    const { email, password } = payload;
+    // Load the user together with the stored password hash
+    const user = await User.findOne({ email: email.toLowerCase() }).select(
+      "+password name email role profileImage"
+    );
 
-    const hash = await bcrypt.hash(password, 10);
+    if (!user) {
+      throw new Error("your email or password is wrong!!");
+    }
 
-    const isPasswordCorrect = await bcrypt.compare(password, hash);
-
+    const isPasswordCorrect = await bcrypt.compare(password, user.password);
     if (!isPasswordCorrect) {
       throw new Error("your email or password is wrong!!");
     }
 
-    const user = await User.findOne({ email }).select({
-      _id: 1,
-      name: 1,
-      email: 1,
-      role: 1,
-      age: 1,
-      gender: 1,
-      profileImage: 1,
+    const { _id, name, role, profileImage } = user;
+    const loggedUser = { _id, name, email: user.email, role, profileImage };
+
+    const token = jwt.sign(loggedUser, process.env.JWT_SECRETE, {
+      expiresIn: "7d",
     });
-
-    console.log(user._doc);
-    if (!user) {
-      throw new Error("user not found your email or password is wrong!!");
-    }
-
-    const token = jwt.sign(
-      { ...user._doc, role: "USER" },
-      process.env.JWT_SECRETE,
-      {
-        expiresIn: "7d",
-      }
-    );
-
-    const loggedUser = {
-      ...user._doc,
-    };
 
     res.status(200).json({
       data: loggedUser,
@@ -58,7 +40,7 @@ export const login = async (req, res) => {
     });
   } catch (error) {
     res
-      .status(500)
+      .status(401)
       .json(
         formatResponse("[Error]: something went wrong ", false, error.message)
       );
@@ -74,14 +56,8 @@ export const register = async (req, res) => {
       throw new Error("payload data is missing!!");
     }
 
-    console.log(payload);
 
-    const hashedPassword = await bcrypt.hash(payload.password, salt);
-
-    const user = await User.findOne({
-      email: payload.email,
-      password: hashedPassword,
-    });
+    const user = await User.findOne({ email: payload.email?.toLowerCase() });
 
     if (user) {
       throw new Error("this User is already exist!!");
@@ -101,7 +77,8 @@ export const register = async (req, res) => {
 
     await newUser.save();
 
-    const token = jwt.sign(newUser._doc, process.env.JWT_SECRETE, {
+    const { password: _pw, ...safeUser } = newUser._doc;
+    const token = jwt.sign(safeUser, process.env.JWT_SECRETE, {
       expiresIn: "7d",
     });
  
