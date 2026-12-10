@@ -1,5 +1,7 @@
 // Public demo accounts and sample events, shown on the login page and in the README.
 import bcrypt from "bcrypt";
+import crypto from "crypto";
+import mongoose from "mongoose";
 import User from "../models/user.js";
 import Event from "../models/event.js";
 
@@ -108,27 +110,42 @@ export const ensureDemoData = async ({ reset = false } = {}) => {
     const exists = await User.exists({ email: u.email });
     if (exists && !reset) continue;
     const password = await bcrypt.hash(u.password, 10);
-    await User.findOneAndUpdate(
-      { email: u.email },
-      { name: u.name, email: u.email, password, role: u.role, isVerified: true, acceptTerms: true },
-      { upsert: true, runValidators: true }
-    );
+    try {
+      await User.findOneAndUpdate(
+        { email: u.email },
+        { name: u.name, email: u.email, password, role: u.role, isVerified: true, acceptTerms: true },
+        { upsert: true, runValidators: true }
+      );
+    } catch (err) {
+      if (err.code !== 11000) throw err; // another server already added it
+    }
     console.log(`Demo user ready: ${u.email}`);
   }
 
-  const names = DEMO_EVENTS.map((e) => e.name);
-  if (reset) await Event.deleteMany({ name: { $in: names } });
   for (const { soldRatio, ...e } of DEMO_EVENTS) {
-    if (await Event.exists({ name: e.name })) continue;
+    // A fixed id per demo event, so two servers starting together can't add it twice
+    const _id = new mongoose.Types.ObjectId(
+      crypto.createHash("md5").update(e.name).digest("hex").slice(0, 24)
+    );
+    // Remove older copies of this demo event that don't use the fixed id
+    await Event.deleteMany({ name: e.name, _id: { $ne: _id } });
+    if (reset) await Event.deleteOne({ _id });
+    if (await Event.exists({ _id })) continue;
+
     const seatsMap = createSeatsMap(e.venue.capacity, soldRatio);
     const sold = seatsMap.flat().filter((s) => s === 1).length;
-    await Event.create({
-      ...e,
-      seatsMap,
-      seatsAmount: e.venue.capacity,
-      availableSeats: e.venue.capacity - sold,
-      revenue: sold * e.ticketTypes.price,
-    });
-    console.log(`Demo event ready: ${e.name}`);
+    try {
+      await Event.create({
+        _id,
+        ...e,
+        seatsMap,
+        seatsAmount: e.venue.capacity,
+        availableSeats: e.venue.capacity - sold,
+        revenue: sold * e.ticketTypes.price,
+      });
+      console.log(`Demo event ready: ${e.name}`);
+    } catch (err) {
+      if (err.code !== 11000) throw err; // another server already added it
+    }
   }
 };
